@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Anclar ejecución al directorio donde vive este script
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-# 1. Crear Swap de 2GB si no existe (protege los 1.9GB de RAM en Killercoda)
+# 1. Crear Swap de 2GB si no existe (protege la RAM en Killercoda)
 if [ ! -f /swapfile ]; then
     echo "Configurando Swap de 2GB..."
     fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
@@ -20,35 +19,43 @@ while true; do
     [ -z "$REPO_URL" ] && break
 
     DEST="$ADDONS_DIR/$(basename "$REPO_URL" .git)"
-    echo "Clonando $REPO_URL en $DEST ..."
-    if ! git clone "$REPO_URL" "$DEST"; then
-        echo "Error al clonar $REPO_URL, continuando..." >&2
+    if [ -d "$DEST" ]; then
+        echo "La carpeta $DEST ya existe, saltando clonado..."
+    else
+        echo "Clonando $REPO_URL en $DEST ..."
+        git clone "$REPO_URL" "$DEST" || echo "Error al clonar $REPO_URL, continuando..." >&2
     fi
 
     read -r -p "¿Bajar otro addon? (s/n): " OTRO
     [[ "$OTRO" =~ ^[sS]$ ]] || break
 done
 
-# 3. Normalizar permisos para que los contenedores (UID 101) lean todo sin error 500
-chown -R 101:101 "$ADDONS_DIR"
-chmod -R a+rX "$ADDONS_DIR"
-chmod 755 "$ADDONS_DIR"
-chmod 644 odoo.conf nginx/default.conf docker-compose.yml 2>/dev/null || true
+# 3. Normalizar permisos (UID 100 = odoo, GID 101 = odoo)
+chown -R 100:101 "$ADDONS_DIR"
+chmod -R u+rwX,go+rX "$ADDONS_DIR"
+chmod 644 nginx/default.conf docker-compose.yml 2>/dev/null || true
 
-# 4. Inicializar la base de datos la primera vez (instala el modulo base)
+# 4. Detectar comando Docker Compose
 if docker compose version >/dev/null 2>&1; then
     DOCKER_CMD="docker compose"
 else
     DOCKER_CMD="docker-compose"
 fi
 
-echo "Esperando a que la base de datos este lista..."
-sleep 10
+# 5. Levantar solo la base de datos y esperar a que acepte conexiones reales
+echo "Levantando PostgreSQL..."
+$DOCKER_CMD up -d db
 
-echo "Inicializando Odoo con el modulo base (primera vez)..."
-$DOCKER_CMD run --rm web odoo -d odoo -i base --stop-after-init || true
+echo "Esperando a que PostgreSQL este listo..."
+until $DOCKER_CMD exec -T db pg_isready -U odoo >/dev/null 2>&1; do
+    sleep 2
+done
 
-# 5. Levantar stack
+# 6. Inicializar la base de datos con 'base' (el entrypoint traduce ENV a flags)
+echo "Inicializando base de datos Odoo..."
+$DOCKER_CMD run --rm web -d odoo -i base --stop-after-init
+
+# 7. Levantar todo el stack
 $DOCKER_CMD up -d
 
 echo "Listo. Stack levantado y addons listos en $ADDONS_DIR/"
