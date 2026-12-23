@@ -14,8 +14,8 @@ services:
       test: ["CMD", "wget", "-qO-", "http://localhost:80"]
       interval: 10s
       timeout: 5s
-      retries: 3
-      start_period: 30s
+      retries: 10
+      start_period: 60s
     deploy:
       resources:
         limits:
@@ -39,8 +39,8 @@ services:
       test: ["CMD-SHELL", "curl -f http://localhost:8069/web/health || exit 1"]
       interval: 10s
       timeout: 5s
-      retries: 3 
-      start_period: 20s
+      retries: 10
+      start_period: 120s
     
     depends_on:
       db:

@@ -35,11 +35,20 @@ chmod -R a+rX "$ADDONS_DIR"
 chmod 755 "$ADDONS_DIR"
 chmod 644 odoo.conf nginx/default.conf docker-compose.yml 2>/dev/null || true
 
-# 4. Levantar stack (usa 'docker compose' o 'docker-compose' según esté instalado)
+# 4. Inicializar la base de datos la primera vez (instala el modulo base)
 if docker compose version >/dev/null 2>&1; then
-    docker compose up -d
+    DOCKER_CMD="docker compose"
 else
-    docker-compose up -d
+    DOCKER_CMD="docker-compose"
 fi
+
+echo "Esperando a que la base de datos este lista..."
+sleep 10
+
+echo "Inicializando Odoo con el modulo base (primera vez)..."
+$DOCKER_CMD run --rm web odoo -d odoo -i base --stop-after-init || true
+
+# 5. Levantar stack
+$DOCKER_CMD up -d
 
 echo "Listo. Stack levantado y addons listos en $ADDONS_DIR/"
