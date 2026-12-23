@@ -6,7 +6,10 @@ enterprise/
 postgres-data/
 filestore/
 .env
+
+# Ignorar archivos .conf sensibles (como config/odoo.conf), excepto nginx/default.conf
 *.conf
+!nginx/default.conf
 
 # Carpeta de addons externos: se rastrea vacía, el contenido vive en repos propios
 addons/*

@@ -1,68 +1,68 @@
-# Odoo 18 Stack - Entorno de Pruebas
+# Odoo 18 Stack - Testing Environment
 
-Stack ligero para levantar Odoo 18 rápidamente en entornos de laboratorio y pruebas (por ejemplo, Killercoda o similares). No está destinado a producción.
+Lightweight stack to quickly launch Odoo 18 in lab and testing environments (for example, Killercoda or similar). Not intended for production.
 
-## Qué incluye
+## What it includes
 
-- **nginx:alpine** como proxy inverso en el puerto 80.
-- **odoo:18.0** como aplicación principal.
-- **postgres:18-alpine** como base de datos.
-- Volúmenes persistentes para datos de Odoo y Postgres.
-- Carpeta `addons/` para montar módulos externos como repositorios Git independientes.
+- **nginx:alpine** as reverse proxy on port 80.
+- **odoo:18.0** as main application.
+- **postgres:18-alpine** as database.
+- Persistent volumes for Odoo and Postgres data.
+- `addons/` folder for mounting external modules as independent Git repositories.
 
-## Cómo levantar el stack
+## How to launch the stack
 
-1. Cloná este repositorio.
-2. Ejecutá el script de setup:
+1. Clone this repository.
+2. Run the setup script:
 
 ```bash
 ./setup.sh
 ```
 
-3. El script te pedirá URLs de repositorios de addons para clonar en `addons/`. Dejalas vacías si no querés bajar ninguno ahora.
-4. Cuando termine, accedé a Odoo en `http://localhost:8069` (o el puerto que exponga tu laboratorio).
-5. Creá la base de datos desde la interfaz web de Odoo.
+3. The script will ask for addon repository URLs to clone into `addons/`. Leave blank if you don't want to clone any yet.
+4. When finished, access Odoo at `http://localhost:8069` (or the port exposed by your lab environment).
+5. Create the database from the Odoo web interface.
 
-## Cómo agregar módulos
+## How to add modules
 
-Cada módulo se clona como un repositorio Git independiente dentro de `addons/`. Eso permite:
+Each module is cloned as an independent Git repository inside `addons/`. This allows:
 
-- Mantener el historial de cada módulo por separado.
-- No subir código personal o privado al repositorio principal.
-- Agregar o quitar módulos sin afectar el resto del stack.
+- Keeping separate history for each module.
+- Not uploading personal or private code to the main repository.
+- Adding or removing modules without affecting the rest of the stack.
 
-Ejemplo dentro de `setup.sh`: se te pedirá la URL del repo y se clonará automáticamente en `addons/`.
+In `setup.sh`, you will be prompted for the repo URL and it will be automatically cloned into `addons/`.
 
-## Variables de entorno
+## Environment variables
 
-Este stack no usa archivo `.env`. Las credenciales de la base de datos están definidas directamente en `docker-compose.yml`:
+This stack does not use a `.env` file. Database credentials are defined directly in `docker-compose.yml`:
 
-- Usuario: `odoo`
-- Contraseña: `odoo`
-- Base de datos: `odoo`
+- User: `odoo`
+- Password: `odoo`
+- Database: `odoo`
 
-## Advertencia de seguridad
+## Security warning
 
-**No subas código privado, módulos de empresa ni información confidencial a este repositorio ni a plataformas de laboratorio públicas como Killercoda.**
+**Do not upload private code, enterprise modules, or confidential information to this repository or to public lab platforms like Killercoda.**
 
-- Los laboratorios son entornos temporales y compartidos. Todo lo que subas puede ser accesible por otros usuarios.
-- Este stack está pensado para experimentar con Odoo y probar módulos públicos o propios que no sean sensibles.
-- Para módulos de empresa o código privado, usá tu propio equipo o servidor privado.
+- Lab environments are temporary and shared. Anything you upload may be accessible to other users.
+- This stack is intended to experiment with Odoo and test public or non-sensitive own modules.
+- For enterprise modules or private code, use your own machine or private server.
 
-## Estructura de carpetas
+## Folder structure
 
 ```
 odoo-stack/
-├── addons/           # Módulos externos (se ignora el contenido en Git, solo se sube .gitkeep)
-├── config/           # odoo.conf local (no se sube al repositorio por .gitignore)
-├── nginx/            # Configuración de nginx
+├── addons/           # External modules (content ignored in Git, only .gitkeep is uploaded)
+├── config/           # odoo.conf local (not uploaded to the repository by .gitignore)
+├── nginx/            # nginx configuration
 ├── docker-compose.yml
 ├── setup.sh
 ├── .gitignore
 └── README.md
 ```
 
-## Requisitos
+## Requirements
 
-- Docker y Docker Compose (o el plugin `docker compose`).
-- Git para clonar addons externos.
+- Docker and Docker Compose (or the `docker compose` plugin).
+- Git for cloning external addons.
