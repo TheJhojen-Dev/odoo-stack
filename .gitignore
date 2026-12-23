@@ -1,0 +1,13 @@
+# Código propietario de Odoo Enterprise (nunca versionar ni indexar)
+enterprise/
+**/enterprise/
+
+# Volúmenes y datos sensibles de Docker
+postgres-data/
+filestore/
+.env
+*.conf
+
+# Carpeta de addons externos: se rastrea vacía, el contenido vive en repos propios
+addons/*
+!addons/.gitkeep
